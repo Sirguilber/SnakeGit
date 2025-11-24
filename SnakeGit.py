@@ -1,59 +1,116 @@
-import tkinter as tk
+import ttkbootstrap as tb
+from ttkbootstrap.constants import *
 from tkinter import filedialog, messagebox
 from git import Repo, GitCommandError
 
-class GitGUI:
+class SnakeGitApp:
     def __init__(self, root):
         self.root = root
-        self.root.title("SnakeGit - Git GUI en Python")
-        
+        self.root.title("SnakeGit - Interfaz Moderna")
         self.repo = None
 
-        tk.Button(root, text="Abrir repositorio", command=self.open_repo).pack(pady=5)
+        # Tema inicial
+        self.current_theme = "darkly"
 
-        self.status_text = tk.Text(root, width=80, height=20)
-        self.status_text.pack()
+        # Configuración de estilo
+        self.style = tb.Style(self.current_theme)
 
-        tk.Button(root, text="Git Status", command=self.git_status).pack(pady=5)
-        tk.Button(root, text="Git Add .", command=self.git_add).pack()
-        
-        tk.Label(root, text="Mensaje de commit").pack()
-        self.commit_msg = tk.Entry(root, width=50)
-        self.commit_msg.pack(pady=5)
-        tk.Button(root, text="Git Commit", command=self.git_commit).pack()
+        # Frame principal
+        main_frame = tb.Frame(root, padding=20)
+        main_frame.pack(fill="both", expand=True)
 
-        tk.Button(root, text="Git Pull", command=self.git_pull).pack(pady=5)
-        tk.Button(root, text="Git Push", command=self.git_push).pack()
+        # Título
+        tb.Label(
+            main_frame,
+            text="SnakeGit",
+            font=("Segoe UI", 24, "bold")
+        ).pack(pady=10)
+
+        # Selección de repositorio
+        tb.Button(
+            main_frame,
+            text="Abrir repositorio",
+            bootstyle="primary",
+            command=self.open_repo
+        ).pack(pady=10)
+
+        # Área de estado con marco
+        self.status_box = tb.ScrolledText(
+            main_frame,
+            width=90,
+            height=20,
+            bootstyle="dark"
+        )
+        self.status_box.pack(pady=10)
+
+        # Botones Git
+        btn_frame = tb.Frame(main_frame)
+        btn_frame.pack(pady=10)
+
+        tb.Button(btn_frame, text="Status", bootstyle="info", command=self.git_status).grid(row=0, column=0, padx=5)
+        tb.Button(btn_frame, text="Add .", bootstyle="secondary", command=self.git_add).grid(row=0, column=1, padx=5)
+        tb.Button(btn_frame, text="Pull", bootstyle="warning", command=self.git_pull).grid(row=0, column=2, padx=5)
+        tb.Button(btn_frame, text="Push", bootstyle="success", command=self.git_push).grid(row=0, column=3, padx=5)
+
+        # Entrada para commit
+        tb.Label(main_frame, text="Mensaje de commit:").pack()
+        self.commit_entry = tb.Entry(main_frame, width=50)
+        self.commit_entry.pack(pady=5)
+
+        tb.Button(
+            main_frame,
+            text="Commit",
+            bootstyle="danger",
+            command=self.git_commit
+        ).pack(pady=10)
+
+        # Botón para cambiar tema
+        tb.Button(
+            main_frame,
+            text="Cambiar tema (Claro/Oscuro)",
+            bootstyle="secondary",
+            command=self.toggle_theme
+        ).pack(pady=10)
+
+    # ------------------------------
+    # FUNCIONES
+    # ------------------------------
+
+    def toggle_theme(self):
+        self.current_theme = "flatly" if self.current_theme == "darkly" else "darkly"
+        self.style.theme_use(self.current_theme)
 
     def open_repo(self):
         path = filedialog.askdirectory()
         try:
             self.repo = Repo(path)
-            messagebox.showinfo("OK", f"Repositorio cargado:\n{path}")
+            messagebox.showinfo("Éxito", f"Repositorio cargado:\n{path}")
+            self.status_box.insert("end", f"[OK] Repositorio abierto: {path}\n")
         except Exception:
-            messagebox.showerror("Error", "No es un repositorio Git.")
+            messagebox.showerror("Error", "No es un repositorio Git válido.")
 
     def git_status(self):
         if not self.repo:
             return self.no_repo()
-        self.status_text.delete("1.0", tk.END)
-        self.status_text.insert(tk.END, self.repo.git.status())
+        status = self.repo.git.status()
+        self.status_box.insert("end", f"\n>>> git status\n{status}\n")
 
     def git_add(self):
         if not self.repo:
             return self.no_repo()
         self.repo.git.add(".")
-        messagebox.showinfo("OK", "Cambios agregados.")
+        self.status_box.insert("end", "\n>>> git add .\nCambios agregados.\n")
 
     def git_commit(self):
         if not self.repo:
             return self.no_repo()
-        msg = self.commit_msg.get()
+        msg = self.commit_entry.get()
         if not msg:
-            return messagebox.showwarning("Advertencia", "El mensaje no puede estar vacío.")
+            return messagebox.showwarning("Advertencia", "El mensaje está vacío.")
+        
         try:
             self.repo.git.commit("-m", msg)
-            messagebox.showinfo("OK", "Commit creado.")
+            self.status_box.insert("end", "\n>>> git commit\nCommit creado.\n")
         except GitCommandError as e:
             messagebox.showerror("Error", str(e))
 
@@ -61,8 +118,8 @@ class GitGUI:
         if not self.repo:
             return self.no_repo()
         try:
-            self.repo.remotes.origin.pull()
-            messagebox.showinfo("OK", "Pull completado.")
+            result = self.repo.remotes.origin.pull()
+            self.status_box.insert("end", f"\n>>> git pull\n{result}\n")
         except Exception as e:
             messagebox.showerror("Error", str(e))
 
@@ -70,14 +127,19 @@ class GitGUI:
         if not self.repo:
             return self.no_repo()
         try:
-            self.repo.remotes.origin.push()
-            messagebox.showinfo("OK", "Push completado.")
+            result = self.repo.remotes.origin.push()
+            self.status_box.insert("end", f"\n>>> git push\n{result}\n")
         except Exception as e:
             messagebox.showerror("Error", str(e))
 
     def no_repo(self):
-        messagebox.showerror("Error", "No has abierto un repositorio.")
+        messagebox.showerror("Error", "No se ha abierto ningún repositorio.")
 
-root = tk.Tk()
-app = GitGUI(root)
-root.mainloop()
+# ------------------------------
+# EJECUCIÓN
+# ------------------------------
+
+if __name__ == "__main__":
+    root = tb.Window(themename="darkly")
+    app = SnakeGitApp(root)
+    root.mainloop()
