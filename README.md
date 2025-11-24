@@ -1,27 +1,21 @@
 # SnakeGit 🐍
-SnakeGit es una interfaz gráfica moderna, amigable y con modo oscuro, diseñada en Python con ttkbootstrap para facilitar el uso de Git sin terminal.
+Interfaz gráfica moderna para Git usando Python, Tkinter y ttkbootstrap.
 
-Incluye botones modernos, temas dinámicos y una experiencia visual más profesional que Tkinter estándar.
+Esta versión corrige el uso del widget ScrolledText, que no existe en ttkbootstrap, utilizando correctamente el de tkinter.
 
 ---
 
 ## ✨ Características
-- ✔ Modo oscuro / modo claro (con botón para cambiar tema)
-- ✔ Interfaz moderna basada en ttkbootstrap
-- ✔ Abrir repositorio Git
-- ✔ Git Status
-- ✔ Git Add .
-- ✔ Git Commit (con campo de mensaje)
-- ✔ Git Pull
-- ✔ Git Push
-- ✔ Área de consola estilizada para ver la salida de los comandos
+- Interfaz moderna gracias a ttkbootstrap
+- Modo oscuro y claro cambiable en tiempo real
+- Abrir repositorio Git
+- Status, Add, Commit, Pull, Push
+- Consola de salida con colores del tema
+- Botones estilizados y layout limpio
 
 ---
 
-## 📦 Instalación
-
-### 1. Dependencias
-Instala GitPython y ttkbootstrap:
+## 📦 Dependencias
 
 ```bash
 pip install GitPython ttkbootstrap

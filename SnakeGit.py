@@ -1,6 +1,7 @@
 import ttkbootstrap as tb
 from ttkbootstrap.constants import *
 from tkinter import filedialog, messagebox
+from tkinter.scrolledtext import ScrolledText
 from git import Repo, GitCommandError
 
 class SnakeGitApp:
@@ -11,8 +12,6 @@ class SnakeGitApp:
 
         # Tema inicial
         self.current_theme = "darkly"
-
-        # Configuración de estilo
         self.style = tb.Style(self.current_theme)
 
         # Frame principal
@@ -26,7 +25,7 @@ class SnakeGitApp:
             font=("Segoe UI", 24, "bold")
         ).pack(pady=10)
 
-        # Selección de repositorio
+        # Botón abrir repo
         tb.Button(
             main_frame,
             text="Abrir repositorio",
@@ -34,16 +33,18 @@ class SnakeGitApp:
             command=self.open_repo
         ).pack(pady=10)
 
-        # Área de estado con marco
-        self.status_box = tb.ScrolledText(
+        # Área ScrolledText
+        self.status_box = ScrolledText(
             main_frame,
             width=90,
             height=20,
-            bootstyle="dark"
+            background=self.style.colors.bg,
+            foreground=self.style.colors.fg,
+            insertbackground=self.style.colors.fg
         )
         self.status_box.pack(pady=10)
 
-        # Botones Git
+        # Frame botones git
         btn_frame = tb.Frame(main_frame)
         btn_frame.pack(pady=10)
 
@@ -52,7 +53,7 @@ class SnakeGitApp:
         tb.Button(btn_frame, text="Pull", bootstyle="warning", command=self.git_pull).grid(row=0, column=2, padx=5)
         tb.Button(btn_frame, text="Push", bootstyle="success", command=self.git_push).grid(row=0, column=3, padx=5)
 
-        # Entrada para commit
+        # Mensaje commit
         tb.Label(main_frame, text="Mensaje de commit:").pack()
         self.commit_entry = tb.Entry(main_frame, width=50)
         self.commit_entry.pack(pady=5)
@@ -64,21 +65,26 @@ class SnakeGitApp:
             command=self.git_commit
         ).pack(pady=10)
 
-        # Botón para cambiar tema
+        # Cambiar tema
         tb.Button(
             main_frame,
-            text="Cambiar tema (Claro/Oscuro)",
+            text="Cambiar tema Claro/Oscuro",
             bootstyle="secondary",
             command=self.toggle_theme
         ).pack(pady=10)
 
-    # ------------------------------
-    # FUNCIONES
-    # ------------------------------
+    # ---------------- FUNCIONES -------------------
 
     def toggle_theme(self):
         self.current_theme = "flatly" if self.current_theme == "darkly" else "darkly"
         self.style.theme_use(self.current_theme)
+
+        # Actualizar colores de ScrolledText
+        self.status_box.config(
+            background=self.style.colors.bg,
+            foreground=self.style.colors.fg,
+            insertbackground=self.style.colors.fg
+        )
 
     def open_repo(self):
         path = filedialog.askdirectory()
@@ -135,9 +141,7 @@ class SnakeGitApp:
     def no_repo(self):
         messagebox.showerror("Error", "No se ha abierto ningún repositorio.")
 
-# ------------------------------
-# EJECUCIÓN
-# ------------------------------
+# ---------------- EJECUCIÓN -------------------
 
 if __name__ == "__main__":
     root = tb.Window(themename="darkly")
