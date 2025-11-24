@@ -65,14 +65,12 @@ class SnakeGitApp:
     def git_status(self):
         if not self.repo:
             return self.no_repo()
-
         self.status_box.delete("1.0", tk.END)
         self.status_box.insert(tk.END, self.repo.git.status())
 
     def git_add(self):
         if not self.repo:
             return self.no_repo()
-
         self.repo.git.add(".")
         messagebox.showinfo("OK", "Cambios agregados al stage.")
 
@@ -84,7 +82,7 @@ class SnakeGitApp:
         if not msg:
             return messagebox.showwarning("Advertencia", "El mensaje no puede estar vacío.")
 
-        # Verificar si hay cambios sin agregar y cambios staged
+        # Detectar si hay cambios (staged or unstaged)
         changed = self.repo.index.diff(None)
         staged = self.repo.index.diff("HEAD")
 
@@ -94,16 +92,28 @@ class SnakeGitApp:
         try:
             self.repo.git.commit("-m", msg)
             messagebox.showinfo("OK", "Commit creado correctamente.")
+
         except GitCommandError as e:
-            if "nothing to commit" in str(e).lower():
-                messagebox.showinfo("Sin cambios", "No hay cambios para commitear.")
-            else:
-                messagebox.showerror("Error", f"Error al hacer commit:\n{e}")
+            error_msg = str(e).lower()
+
+            # Caso 1: commit sin add
+            if "nothing added to commit" in error_msg:
+                return messagebox.showinfo(
+                    "Nada para commitear",
+                    "No hay archivos agregados al área de staging.\n"
+                    "Hacé clic en 'Git Add .' antes de commitear."
+                )
+
+            # Caso 2: commit vacío
+            if "nothing to commit" in error_msg:
+                return messagebox.showinfo("Sin cambios", "No hay cambios para commitear.")
+
+            # Otros errores reales
+            return messagebox.showerror("Error", f"Error al hacer commit:\n{e}")
 
     def git_pull(self):
         if not self.repo:
             return self.no_repo()
-
         try:
             self.repo.remotes.origin.pull()
             messagebox.showinfo("OK", "Pull completado.")
@@ -113,7 +123,6 @@ class SnakeGitApp:
     def git_push(self):
         if not self.repo:
             return self.no_repo()
-
         try:
             self.repo.remotes.origin.push()
             messagebox.showinfo("OK", "Push completado.")
@@ -127,6 +136,6 @@ class SnakeGitApp:
 # ------------ Inicio del programa ------------ #
 
 if __name__ == "__main__":
-    root = tb.Window(themename="darkly")  # Tema oscuro (corregido)
+    root = tb.Window(themename="darkly")
     app = SnakeGitApp(root)
     root.mainloop()
