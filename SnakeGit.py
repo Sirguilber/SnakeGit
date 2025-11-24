@@ -1,7 +1,7 @@
 import tkinter as tk
 from tkinter import filedialog, messagebox
 import ttkbootstrap as tb
-from ttkbootstrap.scrolled import ScrolledText
+from ttkbootstrap.widgets.scrolled import ScrolledText
 from git import Repo, GitCommandError
 
 
@@ -16,27 +16,41 @@ class SnakeGitApp:
         main_frame.pack(fill="both", expand=True)
 
         # Botón abrir repo
-        tb.Button(main_frame, text="📂 Abrir repositorio", bootstyle="primary", command=self.open_repo).pack(pady=5)
+        tb.Button(
+            main_frame,
+            text="📂 Abrir repositorio",
+            bootstyle="primary",
+            command=self.open_repo
+        ).pack(pady=5)
 
         # Caja de status
-        self.status_box = ScrolledText(main_frame, width=90, height=20, autohide=True)
+        self.status_box = ScrolledText(main_frame, width=90, height=20)
         self.status_box.pack(pady=5)
 
         # Botones Git
         btn_frame = tb.Frame(main_frame)
         btn_frame.pack(pady=10)
 
-        tb.Button(btn_frame, text="🔍 Git Status", bootstyle="info-outline", command=self.git_status).grid(row=0, column=0, padx=5)
-        tb.Button(btn_frame, text="➕ Git Add .", bootstyle="success-outline", command=self.git_add).grid(row=0, column=1, padx=5)
-        tb.Button(btn_frame, text="⬇️ Git Pull", bootstyle="warning-outline", command=self.git_pull).grid(row=0, column=2, padx=5)
-        tb.Button(btn_frame, text="⬆️ Git Push", bootstyle="danger-outline", command=self.git_push).grid(row=0, column=3, padx=5)
+        tb.Button(btn_frame, text="🔍 Git Status", bootstyle="info-outline",
+                  command=self.git_status).grid(row=0, column=0, padx=5)
+        tb.Button(btn_frame, text="➕ Git Add .", bootstyle="success-outline",
+                  command=self.git_add).grid(row=0, column=1, padx=5)
+        tb.Button(btn_frame, text="⬇️ Git Pull", bootstyle="warning-outline",
+                  command=self.git_pull).grid(row=0, column=2, padx=5)
+        tb.Button(btn_frame, text="⬆️ Git Push", bootstyle="danger-outline",
+                  command=self.git_push).grid(row=0, column=3, padx=5)
 
         # Commit box
         tb.Label(main_frame, text="Mensaje del commit:").pack()
         self.commit_msg = tb.Entry(main_frame, width=60)
         self.commit_msg.pack(pady=5)
 
-        tb.Button(main_frame, text="📝 Git Commit", bootstyle="success", command=self.git_commit).pack(pady=5)
+        tb.Button(
+            main_frame,
+            text="📝 Git Commit",
+            bootstyle="success",
+            command=self.git_commit
+        ).pack(pady=5)
 
     # ------------ Funciones Git ------------ #
 
@@ -113,7 +127,6 @@ class SnakeGitApp:
 # ------------ Inicio del programa ------------ #
 
 if __name__ == "__main__":
-    app_style = tb.Theme("darkly")  # Modo oscuro
-    root = tb.Window(themename="darkly")  
+    root = tb.Window(themename="darkly")  # Tema oscuro (corregido)
     app = SnakeGitApp(root)
     root.mainloop()
