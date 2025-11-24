@@ -1,149 +1,119 @@
-import ttkbootstrap as tb
-from ttkbootstrap.constants import *
+import tkinter as tk
 from tkinter import filedialog, messagebox
-from tkinter.scrolledtext import ScrolledText
+import ttkbootstrap as tb
+from ttkbootstrap.scrolled import ScrolledText
 from git import Repo, GitCommandError
+
 
 class SnakeGitApp:
     def __init__(self, root):
         self.root = root
-        self.root.title("SnakeGit - Interfaz Moderna")
+        self.root.title("SnakeGit – GUI para Git")
         self.repo = None
 
-        # Tema inicial
-        self.current_theme = "darkly"
-        self.style = tb.Style(self.current_theme)
-
         # Frame principal
-        main_frame = tb.Frame(root, padding=20)
+        main_frame = tb.Frame(root, padding=10)
         main_frame.pack(fill="both", expand=True)
 
-        # Título
-        tb.Label(
-            main_frame,
-            text="SnakeGit",
-            font=("Segoe UI", 24, "bold")
-        ).pack(pady=10)
-
         # Botón abrir repo
-        tb.Button(
-            main_frame,
-            text="Abrir repositorio",
-            bootstyle="primary",
-            command=self.open_repo
-        ).pack(pady=10)
+        tb.Button(main_frame, text="📂 Abrir repositorio", bootstyle="primary", command=self.open_repo).pack(pady=5)
 
-        # Área ScrolledText
-        self.status_box = ScrolledText(
-            main_frame,
-            width=90,
-            height=20,
-            background=self.style.colors.bg,
-            foreground=self.style.colors.fg,
-            insertbackground=self.style.colors.fg
-        )
-        self.status_box.pack(pady=10)
+        # Caja de status
+        self.status_box = ScrolledText(main_frame, width=90, height=20, autohide=True)
+        self.status_box.pack(pady=5)
 
-        # Frame botones git
+        # Botones Git
         btn_frame = tb.Frame(main_frame)
         btn_frame.pack(pady=10)
 
-        tb.Button(btn_frame, text="Status", bootstyle="info", command=self.git_status).grid(row=0, column=0, padx=5)
-        tb.Button(btn_frame, text="Add .", bootstyle="secondary", command=self.git_add).grid(row=0, column=1, padx=5)
-        tb.Button(btn_frame, text="Pull", bootstyle="warning", command=self.git_pull).grid(row=0, column=2, padx=5)
-        tb.Button(btn_frame, text="Push", bootstyle="success", command=self.git_push).grid(row=0, column=3, padx=5)
+        tb.Button(btn_frame, text="🔍 Git Status", bootstyle="info-outline", command=self.git_status).grid(row=0, column=0, padx=5)
+        tb.Button(btn_frame, text="➕ Git Add .", bootstyle="success-outline", command=self.git_add).grid(row=0, column=1, padx=5)
+        tb.Button(btn_frame, text="⬇️ Git Pull", bootstyle="warning-outline", command=self.git_pull).grid(row=0, column=2, padx=5)
+        tb.Button(btn_frame, text="⬆️ Git Push", bootstyle="danger-outline", command=self.git_push).grid(row=0, column=3, padx=5)
 
-        # Mensaje commit
-        tb.Label(main_frame, text="Mensaje de commit:").pack()
-        self.commit_entry = tb.Entry(main_frame, width=50)
-        self.commit_entry.pack(pady=5)
+        # Commit box
+        tb.Label(main_frame, text="Mensaje del commit:").pack()
+        self.commit_msg = tb.Entry(main_frame, width=60)
+        self.commit_msg.pack(pady=5)
 
-        tb.Button(
-            main_frame,
-            text="Commit",
-            bootstyle="danger",
-            command=self.git_commit
-        ).pack(pady=10)
+        tb.Button(main_frame, text="📝 Git Commit", bootstyle="success", command=self.git_commit).pack(pady=5)
 
-        # Cambiar tema
-        tb.Button(
-            main_frame,
-            text="Cambiar tema Claro/Oscuro",
-            bootstyle="secondary",
-            command=self.toggle_theme
-        ).pack(pady=10)
-
-    # ---------------- FUNCIONES -------------------
-
-    def toggle_theme(self):
-        self.current_theme = "flatly" if self.current_theme == "darkly" else "darkly"
-        self.style.theme_use(self.current_theme)
-
-        # Actualizar colores de ScrolledText
-        self.status_box.config(
-            background=self.style.colors.bg,
-            foreground=self.style.colors.fg,
-            insertbackground=self.style.colors.fg
-        )
+    # ------------ Funciones Git ------------ #
 
     def open_repo(self):
         path = filedialog.askdirectory()
         try:
             self.repo = Repo(path)
-            messagebox.showinfo("Éxito", f"Repositorio cargado:\n{path}")
-            self.status_box.insert("end", f"[OK] Repositorio abierto: {path}\n")
+            messagebox.showinfo("OK", f"Repositorio cargado:\n{path}")
         except Exception:
             messagebox.showerror("Error", "No es un repositorio Git válido.")
 
     def git_status(self):
         if not self.repo:
             return self.no_repo()
-        status = self.repo.git.status()
-        self.status_box.insert("end", f"\n>>> git status\n{status}\n")
+
+        self.status_box.delete("1.0", tk.END)
+        self.status_box.insert(tk.END, self.repo.git.status())
 
     def git_add(self):
         if not self.repo:
             return self.no_repo()
+
         self.repo.git.add(".")
-        self.status_box.insert("end", "\n>>> git add .\nCambios agregados.\n")
+        messagebox.showinfo("OK", "Cambios agregados al stage.")
 
     def git_commit(self):
         if not self.repo:
             return self.no_repo()
-        msg = self.commit_entry.get()
+
+        msg = self.commit_msg.get().strip()
         if not msg:
-            return messagebox.showwarning("Advertencia", "El mensaje está vacío.")
-        
+            return messagebox.showwarning("Advertencia", "El mensaje no puede estar vacío.")
+
+        # Verificar si hay cambios sin agregar y cambios staged
+        changed = self.repo.index.diff(None)
+        staged = self.repo.index.diff("HEAD")
+
+        if not changed and not staged:
+            return messagebox.showinfo("Sin cambios", "No hay cambios para commitear.")
+
         try:
             self.repo.git.commit("-m", msg)
-            self.status_box.insert("end", "\n>>> git commit\nCommit creado.\n")
+            messagebox.showinfo("OK", "Commit creado correctamente.")
         except GitCommandError as e:
-            messagebox.showerror("Error", str(e))
+            if "nothing to commit" in str(e).lower():
+                messagebox.showinfo("Sin cambios", "No hay cambios para commitear.")
+            else:
+                messagebox.showerror("Error", f"Error al hacer commit:\n{e}")
 
     def git_pull(self):
         if not self.repo:
             return self.no_repo()
+
         try:
-            result = self.repo.remotes.origin.pull()
-            self.status_box.insert("end", f"\n>>> git pull\n{result}\n")
+            self.repo.remotes.origin.pull()
+            messagebox.showinfo("OK", "Pull completado.")
         except Exception as e:
-            messagebox.showerror("Error", str(e))
+            messagebox.showerror("Error", f"Error al hacer pull:\n{e}")
 
     def git_push(self):
         if not self.repo:
             return self.no_repo()
+
         try:
-            result = self.repo.remotes.origin.push()
-            self.status_box.insert("end", f"\n>>> git push\n{result}\n")
+            self.repo.remotes.origin.push()
+            messagebox.showinfo("OK", "Push completado.")
         except Exception as e:
-            messagebox.showerror("Error", str(e))
+            messagebox.showerror("Error", f"Error al hacer push:\n{e}")
 
     def no_repo(self):
-        messagebox.showerror("Error", "No se ha abierto ningún repositorio.")
+        messagebox.showerror("Error", "Debes abrir primero un repositorio Git.")
 
-# ---------------- EJECUCIÓN -------------------
+
+# ------------ Inicio del programa ------------ #
 
 if __name__ == "__main__":
-    root = tb.Window(themename="darkly")
+    app_style = tb.Theme("darkly")  # Modo oscuro
+    root = tb.Window(themename="darkly")  
     app = SnakeGitApp(root)
     root.mainloop()
