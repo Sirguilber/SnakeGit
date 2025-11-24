@@ -25,6 +25,8 @@ También se intercepta el mensaje:
 ### ✔ 4. No se tocó la interfaz para mantener compatibilidad visual
 Este cambio es exclusivo del sistema de errores.
 
+### ✔ 5. Se agregó la MIT License (LICENSE)
+
 ---
 
 ## 🚀 Funcionalidades
